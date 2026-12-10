@@ -6,6 +6,7 @@ app = FastAPI(
     version="1.0",
 )
 
+
 @app.get("/health", tags=["ops"])
 def health() -> dict[str, str]:
     return {"status": "ok"}
