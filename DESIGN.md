@@ -185,6 +185,8 @@ A rule compares one user attribute with a value, for example
 - **Operators:** `equals`, `in`.
 - **Missing attribute:** if the user does not send the attribute, the rule
   does not match.
+- **Types:** values are compared with their JSON type, so `true` and `"true"`
+  are different.
 
 > **Decision:** rules are combined with **OR**. The user must match at least
 > one rule.
@@ -220,7 +222,9 @@ enabled = bucket < rollout_percentage * 100
 - **Why the flag key is in the hash:** without it, a user in the first 20% for
   one flag would be in the first 20% for every flag, so the same users would
   always get every new feature first.
-- **Why 10000 buckets:** rollout can be set in steps of 0.01%.
+- **Why 10000 buckets:** with an integer percentage, rollout moves in 1% steps.
+  10000 buckets leave room for finer steps later (for example 0.5%) without
+  changing how users are bucketed.
 - **Why MurmurHash3 (`mmh3`):** fast, non-cryptographic, spreads values
   evenly. Experimentation platforms such as Optimizely use the same hash
   family.
