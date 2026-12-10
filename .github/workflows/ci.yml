@@ -30,19 +30,19 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      -uses: actions/setup-python@v5
+      - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
           cache: pip
           cache-dependency-path: pyproject.toml
 
-        - name: Install
-          run pip install -e ".[dev]"
+      - name: Install
+        run: pip install -e ".[dev]"
 
-        -name: Lint
-          run: |
-            ruff check .
-            ruff format --check .
+      - name: Lint
+        run: |
+          ruff check .
+          ruff format --check .
 
-        -name: Test
-          run: pytest --cov=app --cov-report=term-missing
+      - name: Test
+        run: pytest --cov=app --cov-report=term-missing
