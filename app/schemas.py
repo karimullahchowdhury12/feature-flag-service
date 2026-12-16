@@ -14,7 +14,7 @@ class Rule(BaseModel):
     def check_value_matches_operator(self)->"Rule":
         if self.operator == "in" and not isinstance(self.value, list):
             raise ValueError("operator 'in' needs a list value")
-        if self.operator == "equals" and isinstance(self.value, str):
+        if self.operator == "equals" and isinstance(self.value, list):
             raise ValueError("operator 'equals' needs a single value, not a list")
         return self
 
@@ -25,7 +25,7 @@ class FlagBase(BaseModel):
     rules: list[Rule] = Field(default_factory=list)
 
 
-class FlagCreate(BaseModel):
+class FlagCreate(FlagBase):
     key: str = Field(min_length=1, max_length=100, pattern=KEY_PATTERN)
 
 class FlagUpdate(BaseModel):
@@ -39,11 +39,11 @@ class FlagUpdate(BaseModel):
     @model_validator(mode="after")
     def reject_null_for_required_fields(self)-> "FlagUpdate":
         for name in ("enabled", "rollout_percentage", "rules"):
-            if name in self.model_fields_set and getattr(self, name) is not None:
+            if name in self.model_fields_set and getattr(self, name) is None:
                 raise ValueError(f"{name} cannot be null")
         return self
 
-class FlagRead(BaseModel):
+class FlagRead(FlagBase):
     model_config = ConfigDict(from_attributes=True)
 
     id:int
